@@ -1,0 +1,13 @@
+FACE MASK DETECTION - CLASSIFICATION REPORT
+============================================================
+
+Accuracy: 62.44%
+
+              precision    recall  f1-score   support
+
+   With Mask     0.8359    0.2966    0.4379      3725
+Without Mask     0.5795    0.9433    0.7180      3828
+
+    accuracy                         0.6244      7553
+   macro avg     0.7077    0.6200    0.5779      7553
+weighted avg     0.7059    0.6244    0.5798      7553

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FaceGuard AI | Face Mask Detection</title>
+
+    <style>
+        /* =========================================================
+           RESET
+        ========================================================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            color: #0f172a;
+
+            background:
+                radial-gradient(
+                    circle at 10% 5%,
+                    rgba(219, 234, 254, 0.95),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 90%,
+                    rgba(224, 231, 255, 0.95),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #f8fafc 0%,
+                    #f1f5f9 100%
+                );
+
+            overflow-x: hidden;
+        }
+
+
+        /* =========================================================
+           BACKGROUND DECORATION
+        ========================================================= */
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.08);
+            filter: blur(80px);
+            top: -180px;
+            right: -150px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.07);
+            filter: blur(80px);
+            bottom: -150px;
+            left: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+
+        /* =========================================================
+           NAVBAR
+        ========================================================= */
+
+        .navbar {
+            width: min(1180px, 92%);
+            margin: 0 auto;
+
+            padding: 24px 0;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background: #0f172a;
+            color: white;
+
+            font-size: 21px;
+
+            box-shadow:
+                0 8px 20px rgba(15, 23, 42, 0.18);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 9px 15px;
+
+            border-radius: 999px;
+
+            background: rgba(255, 255, 255, 0.85);
+
+            border: 1px solid #e2e8f0;
+
+            color: #475569;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            box-shadow:
+                0 5px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        .badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #4f46e5;
+
+            box-shadow:
+                0 0 0 4px rgba(79, 70, 229, 0.10);
+        }
+
+
+        /* =========================================================
+           MAIN CONTAINER
+        ========================================================= */
+
+        .container {
+            width: min(1100px, 92%);
+            margin: 50px auto 80px;
+        }
+
+
+        /* =========================================================
+           HERO
+        ========================================================= */
+
+        .hero {
+            text-align: center;
+            margin-bottom: 42px;
+
+            animation: fadeUp 0.7s ease both;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 9px 16px;
+
+            border-radius: 999px;
+
+            background: rgba(238, 242, 255, 0.9);
+
+            border: 1px solid rgba(199, 210, 254, 0.7);
+
+            color: #4338ca;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            letter-spacing: 0.4px;
+
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            max-width: 900px;
+            margin: 0 auto 18px;
+
+            font-size: clamp(40px, 6vw, 72px);
+
+            line-height: 1.02;
+
+            letter-spacing: -4px;
+
+            font-weight: 850;
+        }
+
+        .hero h1 span {
+            color: #4f46e5;
+        }
+
+        .hero p {
+            max-width: 690px;
+
+            margin: 0 auto;
+
+            color: #64748b;
+
+            font-size: 17px;
+
+            line-height: 1.75;
+        }
+
+
+        /* =========================================================
+           MAIN CARD
+        ========================================================= */
+
+        .card {
+            width: 100%;
+            max-width: 850px;
+
+            margin: 0 auto;
+
+            padding: 30px;
+
+            background: rgba(255, 255, 255, 0.88);
+
+            border: 1px solid rgba(255, 255, 255, 0.95);
+
+            border-radius: 30px;
+
+            box-shadow:
+                0 30px 80px rgba(15, 23, 42, 0.11),
+                0 8px 25px rgba(15, 23, 42, 0.04);
+
+            backdrop-filter: blur(20px);
+
+            animation: fadeUp 0.8s 0.1s ease both;
+        }
+
+
+        /* =========================================================
+           UPLOAD AREA
+        ========================================================= */
+
+        .upload-area {
+            display: block;
+
+            width: 100%;
+
+            border: 2px dashed #cbd5e1;
+
+            border-radius: 24px;
+
+            padding: 58px 25px;
+
+            text-align: center;
+
+            transition:
+                border-color 0.25s ease,
+                background 0.25s ease,
+                transform 0.25s ease;
+
+            cursor: pointer;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #f8fafc,
+                    #f5f7fb
+                );
+        }
+
+        .upload-area:hover {
+            border-color: #6366f1;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #f5f7ff,
+                    #eef2ff
+                );
+
+            transform: translateY(-2px);
+        }
+
+        .upload-area:active {
+            transform: translateY(0);
+        }
+
+
+        /* =========================================================
+           UPLOAD ICON
+        ========================================================= */
+
+        .upload-icon {
+            width: 76px;
+            height: 76px;
+
+            margin: 0 auto 20px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 24px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eef2ff,
+                    #e0e7ff
+                );
+
+            border: 1px solid #dbeafe;
+
+            font-size: 32px;
+
+            box-shadow:
+                0 10px 25px rgba(79, 70, 229, 0.08);
+        }
+
+
+        /* =========================================================
+           UPLOAD TEXT
+        ========================================================= */
+
+        .upload-area h2 {
+            margin-bottom: 8px;
+
+            font-size: 22px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.5px;
+        }
+
+        .upload-area p {
+            margin-bottom: 22px;
+
+            color: #64748b;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================================================
+           FILE INPUT
+        ========================================================= */
+
+        .file-input {
+            display: none;
+        }
+
+
+        /* =========================================================
+           CHOOSE IMAGE BUTTON
+        ========================================================= */
+
+        .file-button {
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 13px 24px;
+
+            border-radius: 12px;
+
+            background: #4f46e5;
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: 750;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+
+            box-shadow:
+                0 8px 20px rgba(79, 70, 229, 0.20);
+        }
+
+        .file-button:hover {
+            background: #4338ca;
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 12px 25px rgba(79, 70, 229, 0.25);
+        }
+
+
+        /* =========================================================
+           IMAGE PREVIEW
+        ========================================================= */
+
+        .preview {
+            display: none;
+
+            margin-top: 24px;
+
+            padding: 18px;
+
+            border-radius: 20px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            text-align: center;
+        }
+
+        .preview img {
+            display: block;
+
+            max-width: 100%;
+
+            max-height: 400px;
+
+            margin: auto;
+
+            border-radius: 16px;
+
+            object-fit: contain;
+
+            box-shadow:
+                0 15px 35px rgba(15, 23, 42, 0.12);
+        }
+
+
+        /* =========================================================
+           ANALYZE BUTTON
+        ========================================================= */
+
+        .predict-button {
+            width: 100%;
+
+            margin-top: 22px;
+
+            padding: 17px 20px;
+
+            border: none;
+
+            border-radius: 15px;
+
+            background: #0f172a;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .predict-button:hover {
+            transform: translateY(-2px);
+
+            background: #1e293b;
+
+            box-shadow:
+                0 14px 30px rgba(15, 23, 42, 0.20);
+        }
+
+        .predict-button:active {
+            transform: translateY(0);
+        }
+
+
+        /* =========================================================
+           RESULT
+        ========================================================= */
+
+        .result {
+            margin-top: 28px;
+
+            padding: 30px;
+
+            border-radius: 24px;
+
+            text-align: center;
+
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .result.success {
+            background:
+                linear-gradient(
+                    135deg,
+                    #ecfdf5,
+                    #f0fdf4
+                );
+
+            border: 1px solid #a7f3d0;
+        }
+
+        .result.danger {
+            background:
+                linear-gradient(
+                    135deg,
+                    #fff1f2,
+                    #fff7f7
+                );
+
+            border: 1px solid #fecdd3;
+        }
+
+        .result-icon {
+            width: 70px;
+            height: 70px;
+
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 22px;
+
+            background: rgba(255, 255, 255, 0.75);
+
+            font-size: 38px;
+        }
+
+        .result h2 {
+            margin-bottom: 10px;
+
+            font-size: 29px;
+
+            font-weight: 850;
+
+            letter-spacing: -0.8px;
+        }
+
+        .confidence {
+            color: #475569;
+
+            font-size: 15px;
+        }
+
+        .result-image {
+            display: block;
+
+            max-width: 100%;
+
+            max-height: 360px;
+
+            margin: 25px auto 0;
+
+            border-radius: 18px;
+
+            object-fit: contain;
+
+            box-shadow:
+                0 15px 40px rgba(15, 23, 42, 0.14);
+        }
+
+
+        /* =========================================================
+           ERROR
+        ========================================================= */
+
+        .error {
+            margin-top: 20px;
+
+            padding: 16px 18px;
+
+            border-radius: 14px;
+
+            background: #fff1f2;
+
+            border: 1px solid #fecdd3;
+
+            color: #be123c;
+
+            text-align: center;
+
+            font-size: 14px;
+
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           FOOTER
+        ========================================================= */
+
+        footer {
+            text-align: center;
+
+            padding: 10px 20px 35px;
+
+            color: #94a3b8;
+
+            font-size: 13px;
+        }
+
+
+        /* =========================================================
+           ANIMATION
+        ========================================================= */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* =========================================================
+           TABLET
+        ========================================================= */
+
+        @media (max-width: 800px) {
+
+            .container {
+                width: min(92%, 700px);
+            }
+
+            .hero h1 {
+                letter-spacing: -3px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+        }
+
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                width: 90%;
+
+                padding: 18px 0;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .brand-icon {
+                width: 39px;
+                height: 39px;
+
+                border-radius: 12px;
+
+                font-size: 18px;
+            }
+
+            .badge {
+                display: none;
+            }
+
+            .container {
+                width: 90%;
+
+                margin-top: 30px;
+
+                margin-bottom: 55px;
+            }
+
+            .hero {
+                margin-bottom: 30px;
+            }
+
+            .hero-tag {
+                font-size: 11px;
+
+                padding: 8px 12px;
+            }
+
+            .hero h1 {
+                font-size: 42px;
+
+                letter-spacing: -2.5px;
+            }
+
+            .hero p {
+                font-size: 15px;
+
+                line-height: 1.6;
+            }
+
+            .card {
+                padding: 16px;
+
+                border-radius: 22px;
+            }
+
+            .upload-area {
+                padding: 45px 15px;
+
+                border-radius: 18px;
+            }
+
+            .upload-icon {
+                width: 65px;
+                height: 65px;
+
+                border-radius: 20px;
+
+                font-size: 28px;
+            }
+
+            .upload-area h2 {
+                font-size: 19px;
+            }
+
+            .predict-button {
+                padding: 16px;
+            }
+
+            .result {
+                padding: 22px 15px;
+            }
+
+            .result h2 {
+                font-size: 24px;
+            }
+        }
+
+
+        /* =========================================================
+           VERY SMALL MOBILE
+        ========================================================= */
+
+        @media (max-width: 380px) {
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .upload-area {
+                padding: 35px 12px;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =======================================================
+         NAVBAR
+    ======================================================== -->
+
+    <nav class="navbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                😷
+            </div>
+
+            <span>
+                FaceGuard AI
+            </span>
+
+        </div>
+
+
+        <div class="badge">
+            CNN Powered
+        </div>
+
+    </nav>
+
+
+    <!-- =======================================================
+         MAIN
+    ======================================================== -->
+
+    <main class="container">
+
+
+        <!-- ===================================================
+             HERO
+        ==================================================== -->
+
+        <section class="hero">
+
+            <div class="hero-tag">
+                AI IMAGE CLASSIFICATION
+            </div>
+
+            <h1>
+                Detect Face Masks
+                <span>Instantly.</span>
+            </h1>
+
+            <p>
+                Upload a face image and let our trained
+                Convolutional Neural Network determine
+                whether a mask is being worn.
+            </p>
+
+        </section>
+
+
+        <!-- ===================================================
+             UPLOAD / PREDICTION CARD
+        ==================================================== -->
+
+        <section class="card">
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+
+                <!-- ===========================================
+                     UPLOAD AREA
+                ============================================ -->
+
+                <label
+                    for="image"
+                    class="upload-area"
+                >
+
+                    <div class="upload-icon">
+                        📷
+                    </div>
+
+
+                    <h2>
+                        Upload an image
+                    </h2>
+
+
+                    <p>
+                        JPG, JPEG, PNG or WEBP
+                    </p>
+
+
+                    <span class="file-button">
+                        Choose Image
+                    </span>
+
+
+                    <input
+                        type="file"
+                        name="image"
+                        id="image"
+                        class="file-input"
+                        accept="image/*"
+                        required
+                    >
+
+                </label>
+
+
+                <!-- ===========================================
+                     IMAGE PREVIEW
+                ============================================ -->
+
+                <div
+                    class="preview"
+                    id="preview"
+                >
+
+                    <img
+                        id="previewImage"
+                        alt="Selected image preview"
+                    >
+
+                </div>
+
+
+                <!-- ===========================================
+                     ANALYZE BUTTON
+                ============================================ -->
+
+                <button
+                    type="submit"
+                    class="predict-button"
+                >
+                    🔍 &nbsp; Analyze Image
+                </button>
+
+
+            </form>
+
+
+            <!-- =================================================
+                 ERROR
+            ================================================== -->
+
+            {% if error %}
+
+            <div class="error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 RESULT
+            ================================================== -->
+
+            {% if result %}
+
+            <div class="result {{ status }}">
+
+                <div class="result-icon">
+
+                    {% if status == "success" %}
+                        😷
+                    {% else %}
+                        ⚠️
+                    {% endif %}
+
+                </div>
+
+
+                <h2>
+                    {{ result }}
+                </h2>
+
+
+                <div class="confidence">
+
+                    Model confidence:
+
+                    <strong>
+                        {{ "%.2f"|format(confidence) }}%
+                    </strong>
+
+                </div>
+
+
+                {% if image_url %}
+
+                <img
+                    src="{{ image_url }}"
+                    class="result-image"
+                    alt="Analyzed image"
+                >
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+
+        </section>
+
+
+    </main>
+
+
+    <!-- =======================================================
+         FOOTER
+    ======================================================== -->
+
+    <footer>
+        FaceGuard AI · Face Mask Detection using CNN
+    </footer>
+
+
+    <!-- =======================================================
+         JAVASCRIPT
+    ======================================================== -->
+
+    <script>
+
+        const input =
+            document.getElementById("image");
+
+        const preview =
+            document.getElementById("preview");
+
+        const previewImage =
+            document.getElementById("previewImage");
+
+
+        input.addEventListener(
+            "change",
+            function () {
+
+                const file =
+                    this.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+
+                // Check that the selected file is an image
+                if (!file.type.startsWith("image/")) {
+
+                    alert(
+                        "Please select a valid image file."
+                    );
+
+                    this.value = "";
+
+                    preview.style.display = "none";
+
+                    return;
+                }
+
+
+                const reader =
+                    new FileReader();
+
+
+                reader.onload =
+                    function (event) {
+
+                        previewImage.src =
+                            event.target.result;
+
+                        preview.style.display =
+                            "block";
+
+                    };
+
+
+                reader.readAsDataURL(file);
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>
